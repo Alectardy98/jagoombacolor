@@ -1,0 +1,35 @@
+{
+  "generator": "built-in image_gen",
+  "status": "Generated original minimalist borders, then added requested Poké Ball motifs",
+  "base_prompts": [
+    {
+      "name": "Pokemon Gold",
+      "prompt": "Create one minimalist pixel-art border texture for a handheld game emulator, landscape 3:2 aspect ratio (1536x1024 preferred). Flat 2D production asset, NOT a console mockup. Think of a 240x160 pixel canvas enlarged with crisp nearest-neighbor pixels. Reserve an entirely plain black rectangular game window at x=16.6667% to 83.3333%, y=5% to 95%. All decoration stays in the two 40-pixel-wide side columns and thin 8-pixel top/bottom strips. Sparse, bold, clean geometry, original abstract art, at most 8 flat colors. No characters, no creatures, no lettering, no logos, no gradients, no texture or noise, no perspective. Warm gold theme: dark bronze outlines, honey-gold rails, pale yellow highlights, and small brick-red geometric accents. Place a few simple diamond shapes and little four-point sparkles down each side. Elegant, playful, uncluttered; the dominant impression is GOLD."
+    },
+    {
+      "name": "Pokemon Silver",
+      "prompt": "Create one minimalist pixel-art border texture for a handheld game emulator, landscape 3:2 aspect ratio (1536x1024 preferred). Flat 2D production asset, NOT a console mockup. Think of a 240x160 pixel canvas enlarged with crisp nearest-neighbor pixels. Reserve an entirely plain black rectangular game window at x=16.6667% to 83.3333%, y=5% to 95%. All decoration stays in the two 40-pixel-wide side columns and thin 8-pixel top/bottom strips. Sparse, bold, clean geometry, original abstract art, at most 8 flat colors. No characters, no creatures, no lettering, no logos, no gradients, no texture or noise, no perspective. Cool silver theme: dark slate outlines, silver-gray rails, bright platinum highlights, and small cobalt-blue geometric accents. Place a few simple diamond shapes and little four-point sparkles down each side. Elegant, playful, uncluttered; the dominant impression is SILVER."
+    },
+    {
+      "name": "Pokemon Prism - Beta 0.95-0254",
+      "prompt": "Create one minimalist pixel-art border texture for a handheld game emulator, landscape 3:2 aspect ratio (1536x1024 preferred). Flat 2D production asset, NOT a console mockup. Think of a 240x160 pixel canvas enlarged with crisp nearest-neighbor pixels. Reserve an entirely plain black rectangular game window at x=16.6667% to 83.3333%, y=5% to 95%. All decoration stays in the two 40-pixel-wide side columns and thin 8-pixel top/bottom strips. Sparse, bold, clean geometry, original abstract art, at most 8 flat colors. No characters, no creatures, no lettering, no logos, no gradients, no texture or noise, no perspective. Prism theme: deep-violet rails with a few big simple flat-colored diamond facets in cyan, magenta, yellow, green and blue down each side, and tiny white four-point sparkles. A joyful rainbow crystal pattern using clean pixel geometry; bright and fun but sparse and minimalist."
+    }
+  ],
+  "edit_prompts": [
+    {
+      "name": "Pokemon Gold",
+      "path": "/home/alec/.codex/generated_images/01a22328-1ec7-7a01-ad4a-cd49b3d3806b/exec-1e05d7cf-d7d6-485e-8b30-a04596ac3ca9.png",
+      "prompt": "Edit this pixel-art game border only: preserve its exact canvas, black center window, gold color scheme, rails and sparkles. Replace the single large central diamond on EACH side with one simple round pixel-art Poké Ball symbol: warm red upper half, pale gold lower half, dark brown horizontal seam, and a small round pale button in the middle. Keep the symbols entirely in the sidebars. No characters, no writing. Keep the overall style minimalist, flat, crisp and readable at 240x160 pixels. All other border details unchanged."
+    },
+    {
+      "name": "Pokemon Silver",
+      "path": "/home/alec/.codex/generated_images/01a22328-1ec7-7a01-ad4a-cd49b3d3806b/exec-93d24d9f-2cd4-41ba-85b5-4fa05284c779.png",
+      "prompt": "Edit this pixel-art game border only: preserve its exact canvas, black center window, silver-gray color scheme, cobalt accents, rails and sparkles. Replace the large upper and lower diamond on EACH side with simple round pixel-art Poké Ball symbols: cobalt blue upper halves, platinum-silver lower halves, dark navy horizontal seam, and a small pale circular button in the middle. Keep the symbols entirely in the sidebars. No characters, no writing. Keep the overall style minimalist, flat, crisp and readable at 240x160 pixels. All other border details unchanged."
+    },
+    {
+      "name": "Pokemon Prism - Beta 0.95-0254",
+      "path": "/home/alec/.codex/generated_images/01a22328-1ec7-7a01-ad4a-cd49b3d3806b/exec-b1840f13-a732-41dd-9f35-f5aabbf0ad40.png",
+      "prompt": "Edit this pixel-art game border only: preserve its exact canvas, huge plain black game window, purple rails, rainbow crystal palette, sparkles and minimalist layout. On EACH side replace the middle yellow diamond with a simple round pixel-art Poké Ball symbol, magenta upper half, white lower half, deep violet horizontal seam and a tiny cyan circular center button. Keep the other colored crystal diamonds unchanged. All symbols remain wholly inside the narrow sidebars, none in the black center. No characters or text; crisp flat pixel art that remains clear at 240x160."
+    }
+  ]
+}

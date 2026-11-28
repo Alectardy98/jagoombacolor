@@ -284,5 +284,6 @@ AfterLoadState:
 	bl_long render_dirty_tiles
 	bl_long render_dirty_bg
 	
+	blx_long custom_border_apply
 	ldmfd sp!,{r3-r11,lr}
 	bx lr

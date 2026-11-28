@@ -54,4 +54,5 @@ int main(int argc,char**argv) {
  restore(131072,1);
  fclose(disk);
  puts("State files: all RAM sizes, overwrite, cold restore, write failure, wrong filename and corrupt-primary backup recovery passed");
+ return 0;
 }

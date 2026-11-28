@@ -92,6 +92,18 @@ static void menu_full_check(struct mCore *core) {
     const char *settings[]={"novblankwait","fpsenabled","stime","joycfg","autostate","request_gb_type","auto_border","request_gba_mode"};
     const unsigned counts[]={3,2,4,2,2,4,2,2};
     for(unsigned i=0;i<8;++i) { menu_choose(i); menu_cycle(settings[i],counts[i],i==3); }
+    menu_choose(8);
+    menu_tap(1);
+    menu_require(menu_read("custom_border_disabled")==1,"custom border switched off");
+    menu_require(menu_read("custom_border_enabled")==0,"custom renderer disabled");
+    if(getenv("TEST_BORDER_EXPECT")) menu_require(!(core->busRead8(core,menu_symbol("ui_border_visible"))&2),"custom layer hidden");
+    menu_tap(2); menu_close();
+    unsigned cfg_byte=active==2?core->busRead8(core,0x0e000018):banks[2][24];
+    menu_require(cfg_byte==1,"custom border off preference persisted");
+    menu_open();menu_choose(3);menu_tap(1);menu_choose(8);
+    menu_tap(1);
+    menu_require(menu_read("custom_border_disabled")==0,"custom border switched on");
+    check_custom_border(core);
     menu_tap(2);
     menu_choose(4); menu_tap(1); /* Speed hacks */
     menu_cycle("doubletimer",2,0);
@@ -119,6 +131,7 @@ static void menu_full_check(struct mCore *core) {
     for(unsigned i=0;i<sizeof(work);++i) menu_require(core->busRead8(core,wram+i)==work[i],"state GB RAM restoration");
     if(color)
         for(unsigned i=0;i<sizeof(extra);++i) menu_require(core->busRead8(core,0x0202e000+i)==extra[i],"state GBC RAM restoration");
+    check_custom_border(core);
     puts("Menu Save State / Load State restored all checked memory");
     if(sd_guard) for(unsigned i=0;i<32;++i) menu_require(core->busRead8(core,sd_guard+i)==0xa5,"SD stack guard");
     menu_choose(7); menu_tap(1); menu_frames(90); /* Manage SRAM */
@@ -147,7 +160,11 @@ static void menu_full_check(struct mCore *core) {
     menu_open(); menu_choose(9); menu_tap(1); menu_frames(1200); /* Restart */
     unsigned before=menu_read("frametotal"); menu_frames(60);
     menu_require(menu_read("frametotal")-before>=20,"Restart resumes emulation");
+    check_custom_border(core);
     puts("Restart returned to running emulation");
+}
+static void menu_exit_check(struct mCore *core) {
+    struct ARMCore *cpu=core->cpu;unsigned steps;
     menu_open(); menu_choose(10); /* Exit: test through reset handoff only. */
     core->setKeys(core,1);
     unsigned reset=menu_symbol("XGB_VRAM");

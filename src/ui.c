@@ -1,4 +1,5 @@
 #include "includes.h"
+#include "custom_border.h"
 
 EWRAM_BSS u8 autoA,autoB;				//0=off, 1=on, 2=R
 EWRAM_BSS u8 stime=0;
@@ -97,7 +98,7 @@ const fptr fnlist2[]={vblset,fpsset,sleepset,swapAB,autostateset,
 #if SPEEDHACKS_OLD
 autodetect_speedhack,
 #endif
-gbtype,changeautoborder,gbatype};
+gbtype,changeautoborder,gbatype,custom_border_toggle};
 const fptr fnlist3[]={chpalette,brightset,sgbpalnum};
 
 const fptr fnlist4[]={
@@ -484,6 +485,7 @@ void drawui2()
 	print_2("Game Boy: ",gbtxt[request_gb_type]);
 	print_2("Auto SGB border: ",autotxt[auto_border]);
 	print_2("Identify as GBA: ",autotxt[request_gba_mode]);
+	print_2("Custom borders: ",autotxt[!custom_border_disabled]);
 }
 
 void drawui3()

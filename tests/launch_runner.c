@@ -41,6 +41,18 @@ static int compare(const char *path, struct mCore *core, int cache) {
     }
     fclose(f); return failures;
 }
+static void check_custom_border(struct mCore *core) {
+    const char *path=getenv("TEST_BORDER_EXPECT");if(!path)return;
+    FILE *f=fopen(path,"rb");if(!f)exit(2);
+    unsigned starts[]={0x0600c200,0x0600e800,0x0600ef80},sizes[]={8192,1792,128};
+    for(unsigned j=0;j<3;++j)for(unsigned i=0;i<sizes[j];++i) {
+        int expected=fgetc(f);unsigned actual=core->busRead8(core,starts[j]+i);
+        if(expected<0 || actual!=(unsigned)expected) {
+            fprintf(stderr,"Custom border differs at %08x: %02x != %02x\n",starts[j]+i,actual,expected);exit(1);
+        }
+    }
+    fclose(f);puts("Custom border tiles, map and palette match .sgb");
+}
 #include "menu_checks.h"
 int main(int argc, char **argv) {
     if (argc != 6) return 2;
@@ -68,8 +80,9 @@ int main(int argc, char **argv) {
     fseek(combined,offset,SEEK_SET);
     if(fread(first_rom,1,sizeof(first_rom),combined)!=sizeof(first_rom))return 2;
     fclose(combined);
+    const char *kernel_title=getenv("TEST_ROM_TITLE");if(!kernel_title)kernel_title="TESTROM.gbc";
     uint32_t kernel_game=bank_hash(2166136261u,first_rom,sizeof(first_rom));
-    if(!test_kernel_mount(getenv("TEST_SD_IMAGE"),&banks[0][0]) || !test_kernel_prepare(kernel_game,"TESTROM.gbc")) return 2;
+    if(!test_kernel_mount(getenv("TEST_SD_IMAGE"),&banks[0][0]) || !test_kernel_prepare(kernel_game,kernel_title)) return 2;
     core->busWrite32(core, 0x0203fbfc, 0x08000000 + offset);
     const char args[] = "/PLUG/gbc.gba\0/TESTROM.gbc\0";
     for (unsigned i = 0; i < sizeof(args); ++i) core->busWrite8(core, 0x0203fc08+i, args[i]);
@@ -93,6 +106,11 @@ int main(int argc, char **argv) {
                 fwrite(pixels, sizeof(*pixels), 240*160, f); fclose(f);
             }
         }
+    }
+    check_custom_border(core);
+    if(getenv("TEST_BORDER_SCREEN")) {
+        FILE *shot=fopen(getenv("TEST_BORDER_SCREEN"),"wb");if(!shot)return 2;
+        fwrite(pixels,sizeof(*pixels),240*160,shot);fclose(shot);
     }
     memcpy(banks[active], gba->memory.savedata.data, 65536);
     if (compare(getenv("TEST_PERSIST"), core, 0)) {
@@ -173,7 +191,7 @@ int main(int argc, char **argv) {
             if(!test_kernel_export()) { fprintf(stderr,"Kernel state export failed\n");return 1; }
             memset(banks[2],0,6*65536);
             unsigned char battery_before[131072];memcpy(battery_before,banks,sizeof(battery_before));
-            if(!test_kernel_prepare(kernel_game,"TESTROM.gbc") || memcmp(battery_before,banks,sizeof(battery_before))) {
+            if(!test_kernel_prepare(kernel_game,kernel_title) || memcmp(battery_before,banks,sizeof(battery_before))) {
                 fprintf(stderr,"Kernel preload failed or changed battery RAM\n");return 1;
             }
             cpu->memory.store16=original_store16;
@@ -200,6 +218,39 @@ int main(int argc, char **argv) {
         }
     }
     if (getenv("TEST_MENU_SYMBOLS")) menu_full_check(core);
+    if (getenv("TEST_MENU_SYMBOLS")) {
+        const char *names[]={"palettebank","gammavalue","sgb_palette_number","novblankwait",
+            "fpsenabled","stime","autostate","request_gb_type","auto_border","request_gba_mode",
+            "doubletimer","g_lcdhack","custom_border_disabled"};
+        const unsigned values[]={7,2,3,1,1,3,0,2,0,1,1,2,1};
+        for(unsigned i=0;i<sizeof(values)/sizeof(values[0]);++i)core->busWrite8(core,menu_symbol(names[i]),values[i]);
+        unsigned joy=menu_read("joycfg")^0x400;
+        core->busWrite32(core,menu_symbol("joycfg"),joy);
+        menu_open();menu_close();
+        memcpy(banks[active],gba->memory.savedata.data,65536);
+        unsigned char battery_before[131072];memcpy(battery_before,banks,sizeof(battery_before));
+        menu_require(test_kernel_export(),"config SD export");
+        memset(banks[2],0,6*65536);
+        menu_require(test_kernel_prepare(kernel_game,kernel_title),"config SD preload");
+        menu_require(!memcmp(battery_before,banks,sizeof(battery_before)),"config leaves raw battery unchanged");
+        cpu->memory.store16=original_store16;cpu->memory.load16=original_load16;
+        core->setKeys(core,0);core->reset(core);
+        if(getenv("TEST_RTC"))GBAHardwareInitRTC(&gba->memory.hw);
+        cpu->memory.store16=store16;cpu->memory.load16=sd_load16;
+        active=phase=sd_mode=0;memcpy(gba->memory.savedata.data,banks[0],65536);
+        core->busWrite32(core,0x0203fbfc,0x08000000+offset);
+        for(unsigned i=0;i<sizeof(args);++i)core->busWrite8(core,0x0203fc08+i,args[i]);
+        for(int i=0;i<240;++i)core->runFrame(core);
+        for(unsigned i=0;i<sizeof(values)/sizeof(values[0]);++i) {
+            unsigned value=core->busRead8(core,menu_symbol(names[i]));
+            if(value!=values[i])fprintf(stderr,"Config %s expected %u got %u\n",names[i],values[i],value);
+            menu_require(value==values[i],"cold boot restored setting");
+        }
+        menu_require(menu_read("joycfg")==joy,"cold boot restored button settings");
+        puts("All per-game settings survived SD export, cleared FRAM, and full emulator reset");
+        menu_exit_check(core);
+    }
+
     memcpy(banks[active], gba->memory.savedata.data, 65536);
     unsigned frames = core->busRead32(core, strtoul(argv[4], NULL, 0));
     int cache_errors = compare(argv[5], core, 1);

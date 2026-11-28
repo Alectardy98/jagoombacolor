@@ -152,6 +152,10 @@ loadcart: @called from C:  r0=rom number, r1=emuflags
 	ldr globalptr,=GLOBAL_PTR_BASE	@need ptr regs init'd
 	mov r1,#0
 0:
+	ldr r2,=custom_border_enabled
+	ldr r2,[r2]
+	cmp r2,#0
+	movne r1,#2
 	strb_ r1,autoborderstate
 
 	@ldr r1,=findrom2
@@ -452,7 +456,13 @@ lc1:				@call mapper*init
 	@END Little Sound DJ stuff
 	#endif
 
+	@ LCD reset clears its state block, including this per-game preference.
+	ldrb_ r0,lcdhack
+	stmfd sp!,{r0,r1}
 	bl emu_reset		@reset everything else
+	ldmfd sp!,{r0,r1}
+	strb_ r0,lcdhack
+	bl update_lcdhack
 	ldr r0,=get_saved_sram
 	mov lr,pc
 	bx r0

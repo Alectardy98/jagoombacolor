@@ -331,6 +331,11 @@ GFX_reset:	@called with CPU reset
 	movs r0,r0
 	bne 1f
 	
+	@ A saved per-game palette overrides the automatic default.
+	ldr r0,=game_config_loaded
+	ldr r0,[r0]
+	cmp r0,#0
+	bne 2f
 	@get GBC palette
 	ldr_ r0,memmap_tbl
 	blx_long GetGbcPaletteNumber
@@ -339,6 +344,7 @@ GFX_reset:	@called with CPU reset
 	moveq r0,#01
 	ldr r1,=palettebank
 	strb r0,[r1]
+2:
 	bl paletteinit
 1:
 	

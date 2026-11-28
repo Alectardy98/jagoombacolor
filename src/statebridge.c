@@ -1,5 +1,6 @@
 #include "statebridge.h"
 #include "statefile.h"
+#include "configfile.h"
 #include <stddef.h>
 #include <string.h>
 #define META_MAGIC 0x3642474au
@@ -16,20 +17,21 @@ static int context_valid(const Context *c) {
     return c->magic==META_MAGIC && c->version==2 && c->title[255]==0 &&
         c->hash==bank_hash(SEED,c,offsetof(Context,hash)) && statebridge_is_gb_file(c->title);
 }
-int statebridge_export(const BankIO *state,const BankIO *metadata) {
+int statebridge_export(const BankIO *state,const BankIO *metadata,const BankIO *config) {
     Context c;BankHeader h;
     if(!metadata->read(0,&c,sizeof(c))) return 0;
     if(!context_valid(&c)) return 1; /* No filename-based GB/GBC launch context. */
+    if(config && !configfile_export(config,c.title)) return 0;
     if(!state->read(0,&h,sizeof(h))) return 0;
     if(h.magic!=STATE_MAGIC) return 1;
     if(!bank_validate(state,&h)) return 0;
     return statefile_save(state,c.title);
 }
-int statebridge_prepare(const BankIO *state,const BankIO *metadata,const char *title) {
+int statebridge_prepare(const BankIO *state,const BankIO *metadata,const BankIO *config,const char *title) {
     if(!statebridge_is_gb_file(title)) return 1;
     /* Reserve FAT's 255-character component limit for .jst.tmp/.jst.bak. */
-    if(strlen(title)>247 || strchr(title,'/') || strchr(title,'\\')) return 0;
-    if(!statebridge_export(state,metadata)) return 0;
+    if(strlen(title)>(config?246:247) || strchr(title,'/') || strchr(title,'\\')) return 0;
+    if(!statebridge_export(state,metadata,config)) return 0;
     uint32_t zero=0;
     if(!state->write(0,&zero,4) || !metadata->write(0,&zero,4)) return 0;
     Context c={META_MAGIC,2,{0},0};
@@ -39,6 +41,7 @@ int statebridge_prepare(const BankIO *state,const BankIO *metadata,const char *t
     Context check;
     if(!metadata->read(0,&check,sizeof(check)) || !context_valid(&check) ||
        memcmp(&check,&c,sizeof(c))) return 0;
+    if(config && !configfile_prepare(config,c.title)) return 0;
     statefile_load(state,c.title);
     return 1;
 }

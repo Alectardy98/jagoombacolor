@@ -292,3 +292,36 @@ Thanks to:
 - Nuvie for the code that saves the desired Game Boy type per game.
 - Radimerry for the MGS:Ghost Babel elevator fix, Faceball menu fix, and SMLDX SRAM fix.
 - Therealteamplayer for the default-to-grayscale code for GB games if no SGB palette is found.
+## Dev13: separate per-game settings and cartridge RAM
+
+Settings use a checksummed, uncompressed 32-byte record in FRAM page 20 and
+`/SYSTEM/jagooomba config/<ROM filename>.jcfg`. The kernel exports settings even
+without a save state and preloads the matching file on launch. Missing settings
+start with defaults; valid backups recover a damaged primary file. This includes
+Custom borders On/Off under Other Settings, palette, gamma, SGB palette, VSync,
+FPS, sleep, autofire/button swap, GB/GBC/GBA mode, automatic border, autoload,
+double-speed and LCD-hack preferences. Startup now preserves saved palette,
+VSync and LCD-hack choices.
+
+Battery `.esv` files contain only cartridge RAM: 512 B, 2/8/32/64/128 KiB as
+specified by the cartridge. No header, config record, compression or RTC footer.
+Import a raw cartridge RAM dump using the ROM's matching `.esv` filename in
+`/SYSTEM/SAVER/`. Extra padding is ignored on import; the next accepted kernel
+backup writes the exact RAM length. A short file is zero-filled to that length.
+No-RAM games still support separate settings and state files. Old Goomba
+containers are unsupported; bytes are not inspected for legacy magic.
+
+GB/GBC launch enables access to the same cartridge hardware RTC used by the
+kernel. Jagoomba keeps its existing GPIO clock reader; this does not implement
+full physical MBC3 clock write/halt semantics or RTC-footer interchange.
+
+Three minimalist generated Gold/Silver/Prism borders are in assets/sgb-borders
+and installed under `/SYSTEM/sgb borders/`. No widescreen changes.
+
+PC validation covers settings export/reload with cleared FRAM, separate games,
+all supported RAM lengths, raw import, corrupt-primary recovery, FAT16/FAT32/
+exFAT, menu options, states, and embedded-kernel memory bounds. Dev13 requires
+physical testing, including RTC progression and overclock behavior; dev9 remains
+the confirmed hardware save point. Hardware register semantics have not been
+independently checked against vendor docs (the configured Calibre library is
+unavailable).

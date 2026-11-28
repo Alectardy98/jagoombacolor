@@ -81,19 +81,22 @@ def main():
         runner = tmp / 'runner'
         subprocess.run(['cc', '-Wall', '-Wextra', str(ROOT / 'tests/launch_runner.c'),
                         '-DSTATEFILE_EXTERNAL_FS', '-I'+str(ROOT/'src'), '-I'+str(KERNEL_FAT),
-                        *[str(KERNEL_FAT/Path(p).name) if p.startswith('vendor/fatfs/') else str(ROOT/p) for p in ('tests/kernel_bridge_model.c','src/bankstore.c','src/statefile.c','src/statebridge.c','vendor/fatfs/ff.c','vendor/fatfs/ffunicode.c')],
+                        *[str(KERNEL_FAT/Path(p).name) if p.startswith('vendor/fatfs/') else str(ROOT/p) for p in ('tests/kernel_bridge_model.c','src/bankstore.c','src/statefile.c','src/statebridge.c','src/game_config.c','src/configfile.c','vendor/fatfs/ff.c','vendor/fatfs/ffunicode.c')],
                         '-o', str(runner), '-lmgba'], check=True)
         payload = bytes((i * 37 + i // 256) & 255 for i in range(32768))
         expected = tmp / 'expected.bin'
         expected.write_bytes(payload)
 
+        fixture_number=0
         def run(name, game, save, compare, persist=None, state=False):
+            nonlocal fixture_number
+            fixture_number+=1
             combined = tmp / 'combined.gba'
             combined.write_bytes(emulator + game)
             save_copy = tmp / 'input.sav'
             save_copy.write_bytes(save)
             print(name, flush=True)
-            env = dict(os.environ)
+            env = dict(os.environ,TEST_ROM_TITLE=f"Fixture {fixture_number}.gbc")
             env['TEST_MENU_SELECTION'] = '0x' + menu_selection
             env['TEST_MENU_ITEMS'] = '0x' + menu_items
             if persist is not None:
@@ -125,9 +128,11 @@ def main():
             rom[0x149] = 3
             rom[0x150:0x152] = bytes.fromhex('18 fe')  # Loop without touching RAM.
             run(f'{label}: empty save', rom, bytes(65536), False)
-            run(f'{label}: legacy raw save', rom, record(rom, payload, False), True)
-            expected.write_bytes(bytes(32768))
-            run(f'{label}: compressed save ignored', rom, record(rom, payload, True), True)
+            run(f'{label}: raw cartridge dump', rom, payload + bytes(32768), True)
+            for compressed in (False, True):
+                literal=record(rom,payload,compressed)
+                expected.write_bytes(literal[:32768])
+                run(f'{label}: raw bytes with old magic {compressed}', rom, literal, True)
             expected.write_bytes(payload)
         # Mapper-driven writes, cache-group switches, and full raw-state round trips.
         cases = [

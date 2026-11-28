@@ -28,6 +28,14 @@ Rumble is also enabled for games with native MBC5 rumble support, such as Pokemo
 
 We fixed the menu crashes, removed the old full save flush when opening the menu, and fixed the missing dot in .gb battery-save filenames. The kernel's state transfer code now runs from internal RAM, like its existing save routines. That was the last change before the power-cycle state backup started working in my testing.
 
+CUSTOM BORDERS — NEW TEST BUILD...
+
+The dev11 test build adds custom Super Game Boy borders. Put a .sgb file in `/SYSTEM/sgb borders/` and give it the same name as the game, replacing .gb or .gbc with .sgb. For example, `Pokemon Gold.gbc` uses `Pokemon Gold.sgb`. A matching custom border overrides the game's own border. If there is no valid file, the game behaves normally.
+
+This needs the matching dev11 kernel because it loads the border from the SD card before starting Jagoomba. The border stays in place when opening the menu, restarting, or loading a state. You can convert a PNG using Marc Robledo's SGB Border Converter; simply renaming a PNG will not work. Details and links are in [CUSTOM-BORDERS.md](CUSTOM-BORDERS.md). Dev9 is still our hardware-confirmed save point while this addition is being tested.
+
+The next test build is raw-dev13. I have added a Custom borders on/off setting in Other Settings, and per-game settings are saved separately in `/SYSTEM/jagooomba config/`. The kernel loads those settings back into FRAM when the game starts. Battery saves now use the actual cartridge RAM size, with no settings or clock data mixed into them. A raw cart RAM dump can be used by giving it the matching `.esv` filename in `/SYSTEM/SAVER/`. The clock comes from the Omega DE hardware RTC, using the time set in the kernel. Dev9 is still the hardware-tested save point while these additions are being tested.
+
 HOW IS IT WORKING...
 
 So far things are looking good on my hardware. Saving, the menu, save states, rumble, and switching the overclock while playing have all worked during testing. We have also run PC tests for different save sizes, larger games, menu options, and state backup and loading. This does not mean every game or every overclock speed has been tested.

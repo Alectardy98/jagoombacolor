@@ -158,6 +158,7 @@ sgb_reset:
 	bl memset32_
 	.endif
 	
+	blx_long custom_border_apply
 	ldmfd sp!,{pc}
 
 @@----------------------------------------------------------------------------
@@ -516,6 +517,10 @@ DATA_TRN:  @SUPER NES WRAM Transfer 2
 JUMP:      @Set SNES Program Counter
 	bx lr
 CHR_TRN:   @Transfer Character Font Data
+	ldr r0,=custom_border_enabled
+	ldr r0,[r0]
+	cmp r0,#0
+	bxne lr
 	stmfd sp!,{lr}
 	ldrb r0,[addy,#1]
 	and r0,r0,#1
@@ -541,6 +546,10 @@ CHR_TRN:   @Transfer Character Font Data
 	bl convert_snes_vram
 	ldmfd sp!,{pc}
 PCT_TRN:   @Set Screen Data Color Data
+	ldr r0,=custom_border_enabled
+	ldr r0,[r0]
+	cmp r0,#0
+	bxne lr
 	stmfd sp!,{lr}
 
 	@###

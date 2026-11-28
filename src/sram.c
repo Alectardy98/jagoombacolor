@@ -1,5 +1,7 @@
 #include "includes.h"
 #include "bankstore.h"
+#include "custom_border.h"
+#include "game_config.h"
 
 /* Source reference: omega-de-kernel/Ezcard_OP.c SetRampage and gba_rts_patch.s.
  * 00/10: game save; 20/30: native RTS video scratch; 40..70: native RTS WRAM.
@@ -10,9 +12,9 @@ EWRAM_DATA u32 save_start = 0xE000; /* Retained for upstream CPU reset code. */
 EWRAM_BSS u32 sram_owner;
 EWRAM_BSS u32 raw_save_error;
 EWRAM_BSS u32 raw_ram_size;
+EWRAM_BSS unsigned game_config_loaded;
 static EWRAM_BSS u32 game_key, group, cursor;
 static EWRAM_BSS int ready, storage_ready, active_page;
-static EWRAM_BSS stateheader old_header;
 extern int SaveState(u8 *dest);
 extern int LoadState(u8 *source, int length);
 extern u32 frametotal;
@@ -136,7 +138,9 @@ int backup_gb_sram(int called_from) {
      * enabled while scanning, including configuration writes on menu exit. */
     return flush_range(0, group_size());
 }
+extern void custom_border_init(void);
 void raw_before_loadcart(void) {
+    custom_border_init();
     if (ready) de_rumble_stop();
     backup_gb_sram(0);
     ready = 0;
@@ -171,65 +175,34 @@ int get_saved_sram(void) {
     if (!using_flashcart() || !raw_ram_size) { ready = 1; return 0; }
     u16 ime = REG_IME; REG_IME = 0;
     active_page = -1; select_page(0);
-    u32 magic = 0;
-    ram_read(0, &magic, 4);
-    storage_ready = magic != 0x57a731d8 && magic != 0x57a731d9;
-    memset(XGB_SRAM, 0, 0x8000);
-    if (storage_ready) {
-        ram_read(0, XGB_SRAM, group_size());
-    } else {
-        /* Legacy raw record import only. Compressed records are simply skipped. */
-        for (unsigned p = 4; p + sizeof(old_header) <= 0xE000;) {
-            if (!ram_read(p, &old_header, sizeof(old_header))) break;
-            if (old_header.size < sizeof(old_header) || old_header.size > 0xE000 - p) break;
-            if (old_header.type == 1 && old_header.checksum == sram_owner &&
-                old_header.uncompressed_size == raw_ram_size &&
-                old_header.size == sizeof(old_header) + raw_ram_size) {
-                ram_read(p + sizeof(old_header), XGB_SRAM, raw_ram_size);
-                break;
-            }
-            p += old_header.size;
-        }
-    }
+    storage_ready=1;
+    memset(XGB_SRAM,0,0x8000);
+    ram_read(0,XGB_SRAM,group_size());
     memcpy(shadow(), XGB_SRAM, group_size());
     select_page(0); REG_IME = ime; ready = raw_save_error == 0;
     return ready;
 }
-/* Small saves have unused padding in the kernel's 64 KiB file. Large saves
- * use a keyed record in the native RTS scratch area instead. No compression. */
-typedef struct {
-    u32 magic, key;
-    u8 palette, misc;
-    u16 reserved;
-    u32 hash;
-} RawConfig;
-static unsigned config_page(const u8 *rom) {
-    return rom[0x149] == 4 || rom[0x149] == 5 ? 0x20 : 0;
-}
+/* Settings never occupy battery RAM, even for the smallest saves. */
 void readconfig(void) {
-    if (!using_flashcart()) return;
-    u8 *rom = findrom2(0);
-    RawConfig cfg;
-    u16 ime = REG_IME; REG_IME = 0;
-    int ok = transfer(config_page(rom), 0x10000, 0xffe0, &cfg, sizeof(cfg), 0);
-    select_page(0); REG_IME = ime;
-    if (!ok || cfg.magic != 0x3143464a || cfg.key != bank_hash(2166136261u, rom, 0x4000) ||
-        cfg.hash != bank_hash(2166136261u, &cfg, 12)) return;
-    palettebank = cfg.palette;
-    stime = cfg.misc & 3;
-    request_gb_type = (cfg.misc >> 2) & 3;
-    autostate = (cfg.misc >> 4) & 1;
-    gammavalue = cfg.misc >> 5;
+    if(!using_flashcart()) return;
+    GameConfig c;
+    if(!transfer(0x20,sizeof(c),0,&c,sizeof(c),0) || !game_config_valid(&c)) return;
+    game_config_loaded=1;
+    joycfg=c.joycfg;palettebank=c.palette;gammavalue=c.gamma;sgb_palette_number=c.sgb_palette;
+    novblankwait=c.vsync;fpsenabled=c.fps;stime=c.sleep;autostate=c.autoload;
+    request_gb_type=c.gb_type;auto_border=c.auto_border;request_gba_mode=c.gba_mode;
+    doubletimer=c.timer;g_lcdhack=c.lcd;custom_border_disabled=c.custom_border_off;
 }
 void writeconfig(void) {
-    if (!ready || !using_flashcart() || !backup_gb_sram(1)) return;
-    RawConfig cfg = {0x3143464a, game_key, palettebank,
-        (stime & 3) | ((request_gb_type & 3) << 2) | ((autostate & 1) << 4) |
-        ((gammavalue & 7) << 5), 0, 0};
-    cfg.hash = bank_hash(2166136261u, &cfg, 12);
-    u16 ime = REG_IME; REG_IME = 0;
-    transfer(config_page(romstart), 0x10000, 0xffe0, &cfg, sizeof(cfg), 1);
-    select_page(0); REG_IME = ime;
+    if(!ready || !using_flashcart()) return;
+    GameConfig c={0};
+    c.joycfg=joycfg;c.palette=palettebank;c.gamma=gammavalue;c.sgb_palette=sgb_palette_number;
+    c.vsync=novblankwait;c.fps=fpsenabled;c.sleep=stime;c.autoload=autostate;
+    c.gb_type=request_gb_type;c.auto_border=auto_border;c.gba_mode=request_gba_mode;
+    c.timer=doubletimer;c.lcd=g_lcdhack;c.custom_border_off=custom_border_disabled;
+    game_config_seal(&c);
+    game_config_loaded=1;
+    if(!game_config_valid(&c) || !transfer(0x20,sizeof(c),0,&c,sizeof(c),1))raw_save_error=1;
 }
 static void message(char *text) {
     make_ui_visible(); drawtext(9, text, 0);

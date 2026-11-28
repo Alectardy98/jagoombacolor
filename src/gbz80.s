@@ -2526,8 +2526,12 @@ run:	@r0=0 to return after frame
 
 	ldr globalptr,=GLOBAL_PTR_BASE
 	strb_ r0,dontstop_
+	@ Preserve the per-game VSync preference when starting normal play.
+	cmp r0,#0
+	bne 1f
 	mov r1,#0
 	strb_ r1,novblankwait_
+1:
 
 	b_long line0x
 
