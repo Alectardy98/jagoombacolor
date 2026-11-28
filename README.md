@@ -1,15 +1,54 @@
 Alectardy98's fork of Jaga's Goomba Color fork
 
-A fork of JaGoomba Color with the goal of allowing for proper saving and loading while running an overclocked GBA using a crystal oscillator mod.  Based on the 2019-05-04 source.
+A fork of JaGoomba Color with the goal of allowing proper saving and loading while running a GBA with a crystal oscillator overclock mod. This version is for GB and GBC games on the EZ FLASH OMEGA DEFINITIVE EDITION. No support is planned for the other EZ Flash products.
 
-While using the EZ FLASH OMEGA DE, I found that while overclocked, save games would not correctly be read or loaded from SRAM, despite the SRAM injection being good. I determined that the way save games were compressed in Jagoomba color was causing issues while overclocking. In this modified fork, compression of save games has been removed, and now the RAW save game is used. This does in fact allow for overclocking and proper save loading, however, now there is not enough available space for most titles to have save states. This could be added in if bank-switching code was implemented to utilize the full capacity of SRAM on the EZ Flash Omega DE, but I currently have no plans to implement this. 
+WHAT IS THIS...
 
-I also have not modified the code to require you to open up the emulator menu to inject the save file into SRAM. I honestly am not super sure how to allow for live save injection, and maybe this is something that I will look into in the future. 
+While working on the original fork, the main issue I was trying to fix was saving while overclocked. Removing save compression helped, but it also left very little room for save states. You still had to open the Jagoomba menu to get your game save into SRAM, and bank switching was something I had not implemented yet.
 
-Because save games are RAW, I am unsure if previous save games made with goomba will load properly with this modified code. You may want to start a new game. Please use at your own risk, and make backups of all your saved games before installing this.
+I have now started again from a fresh upstream Jagoomba Color checkout and worked through those problems with Codex. The current working build is 2026 raw-dev9. This is our new save point before making any more changes.
 
+WHAT HAS BEEN ADDED...
 
-THE REST OF THIS IF IS FROM JAGOOMBA COLOR:
+Save games and save states are now RAW and uncompressed. Normal in-game saves are automatically copied into the cartridge's FRAM while playing, so you no longer have to open the Jagoomba menu to get your save into the cartridge. The kernel still handles moving that data from FRAM to the SD card through its normal backup process.
+
+Bank switching is now implemented. Battery saves can use up to 128 KiB, and save states have their own separate banks. This gives larger GB and GBC saves room without trying to squeeze the game save and a compressed state into one 64 KiB bank.
+
+Save states now survive a power cycle with the matching modified kernel. Your normal game save is still a separate .esv file. The state goes into FRAM when you select Save State, then the kernel writes it to the SD card when you accept the usual backup prompt after turning the GBA back on. If automatic backup is enabled, it does this automatically.
+
+The state files are stored here:
+
+`/SYSTEM/jagoomba save states/<ROM filename>.jst`
+
+For example, `Pokemon Crystal.gbc` gets `Pokemon Crystal.gbc.jst`. All .gb and .gbc files get this handling, including hacks and homebrew. The kernel uses the filename, not a game ID, to choose the state file. There is one current state per game, with the previous file kept as a .bak. These are Jagoomba states and are not interchangeable with mGBA states.
+
+When you launch the game again, the kernel loads the normal save and the state into separate FRAM banks. It does not automatically rewind your game. You still choose Load State in the Jagoomba menu when you want to use it. Renaming a ROM changes which state filename it uses, and two ROMs with the same filename in different folders will share that state file.
+
+Rumble is also enabled for games with native MBC5 rumble support, such as Pokemon Pinball. This does not add rumble to games that never had it.
+
+We fixed the menu crashes, removed the old full save flush when opening the menu, and fixed the missing dot in .gb battery-save filenames. The kernel's state transfer code now runs from internal RAM, like its existing save routines. That was the last change before the power-cycle state backup started working in my testing.
+
+HOW IS IT WORKING...
+
+So far things are looking good on my hardware. Saving, the menu, save states, rumble, and switching the overclock while playing have all worked during testing. We have also run PC tests for different save sizes, larger games, menu options, and state backup and loading. This does not mean every game or every overclock speed has been tested.
+
+INSTALLING THIS...
+
+You need the matching [modified Omega DE kernel](https://github.com/Alectardy98/omega-de-kernel) for persistent state files. Jagoomba is embedded in that kernel, and matching gb.gba and gbc.gba plugins are included here under `dist/SYSTEM/PLUG/`. The kernel update is in that repository at `dist/ezkernelnew.bin`.
+
+Flash the kernel update; just copying ezkernelnew.bin onto the card does not update the running kernel. If you use the plugins, copy them into `/SYSTEM/PLUG/` as well. After saving a state and turning the GBA back on, let the kernel finish its backup before removing the SD card.
+
+Old compressed saves are not supported. The earlier development builds' ID-named state files are not imported either. I would start with fresh saves for this version, and keep a backup of anything you want to preserve. Native GBA real-time saves use some of the same banks, so the kernel backs up a pending Jagoomba state before launching another game. The modified kernel also has a 496-file limit per folder to keep its memory use within bounds.
+
+BUILDING THIS...
+
+With the devkitPro GBA tools installed and DEVKITARM configured, run `make` to build `jagoombacolor.gba`. The old manual font-object renaming step is no longer needed.
+
+To embed that build in the kernel, keep the kernel checkout beside this one as `omega-de-kernel`, run `python3 tools/embed_kernel.py`, then run `make` in the kernel folder. The resulting `omega-de-kernel.gba` is packaged as `ezkernelnew.bin`.
+
+More detailed development notes are in [JAGOOMBA-2026.md](JAGOOMBA-2026.md).
+
+THE FOLLOWING GAME FIXES AND CREDITS ARE FROM JAGOOMBA COLOR:
 
 Some notable hacks and games that have had issues fixed:
 - Donkey Kong Land: New Colors Mode, https://www.romhacking.net/hacks/6076/ (file select menu accessible)
@@ -19,16 +58,6 @@ Some notable hacks and games that have had issues fixed:
 - Metal Gear Solid: Ghost Babel (elevator crash fixed)
 - Pokemon Crystal (graphical corruption fixed)
 - Wario Land DX, https://www.romhacking.net/hacks/6683/ (boots)
-
-To build:
-- Install the latest DevkitPro GBA tools
-- Navigate Msys2 to this directory
-- make
-- Rename font.lz77.o to font.o and fontpal.bin.o to fontpal.o
-- make
-
-To test, I build a ROM with the resulting jagoombacolor.gba and the game I'm testing using goombafront.exe, then run it in mGBA.  You can find goombafront.exe as part of the Goomba Color releases.  For helpful debug symbols, take jagoombacolor.elf, put it in the same directory as the built ROM, and rename it to (ROM name).elf.  (Thanks to Endrift for the tip.)
-Also included is a simple .bat file that will use gdb to dump debug symbols to a text file.
 
 Thanks to:
 - Dwedit for the Goomba Color emulator, which you can find at https://www.dwedit.org/gba/goombacolor.php.  If you'd like to incorporate my changes into Goomba Color, you're more than welcome to.
