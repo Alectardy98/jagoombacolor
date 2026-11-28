@@ -49,7 +49,7 @@ int main(int argc,char**argv) {
  /* Corrupt newest file; the preceding committed state must recover. */
  FATFS fs;FIL file;UINT n;unsigned zero=0;
  assert(f_mount(&fs,"",1)==FR_OK);
- assert(f_open(&file,"/SYSTEM/jagoomba save states/Test Game.gbc.jst",FA_WRITE)==FR_OK);
+ assert(f_open(&file,"/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Save States/Test Game.gbc.jst",FA_WRITE)==FR_OK);
  assert(f_write(&file,&zero,4,&n)==FR_OK&&n==4);assert(f_close(&file)==FR_OK);f_mount(0,"",0);
  restore(131072,1);
  fclose(disk);

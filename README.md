@@ -6,7 +6,7 @@ WHAT IS THIS...
 
 While working on the original fork, the main issue I was trying to fix was saving while overclocked. Removing save compression helped, but it also left very little room for save states. You still had to open the Jagoomba menu to get your game save into SRAM, and bank switching was something I had not implemented yet.
 
-I have now started again from a fresh upstream Jagoomba Color checkout and worked through those problems with Codex. The current working build is 2026 raw-dev9. This is our new save point before making any more changes.
+I have now started again from a fresh upstream Jagoomba Color checkout and worked through those problems with Codex. The current build is 2026 raw-dev14. I have saved this version in `xxxDONT_TOUCHxxx/8. Codex Working Perfect/` before making any more changes.
 
 WHAT HAS BEEN ADDED...
 
@@ -18,7 +18,7 @@ Save states now survive a power cycle with the matching modified kernel. Your no
 
 The state files are stored here:
 
-`/SYSTEM/jagoomba save states/<ROM filename>.jst`
+`/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Save States/<ROM filename>.jst`
 
 For example, `Pokemon Crystal.gbc` gets `Pokemon Crystal.gbc.jst`. All .gb and .gbc files get this handling, including hacks and homebrew. The kernel uses the filename, not a game ID, to choose the state file. There is one current state per game, with the previous file kept as a .bak. These are Jagoomba states and are not interchangeable with mGBA states.
 
@@ -28,17 +28,41 @@ Rumble is also enabled for games with native MBC5 rumble support, such as Pokemo
 
 We fixed the menu crashes, removed the old full save flush when opening the menu, and fixed the missing dot in .gb battery-save filenames. The kernel's state transfer code now runs from internal RAM, like its existing save routines. That was the last change before the power-cycle state backup started working in my testing.
 
-CUSTOM BORDERS — NEW TEST BUILD...
+CUSTOM BORDERS...
 
-The dev11 test build adds custom Super Game Boy borders. Put a .sgb file in `/SYSTEM/sgb borders/` and give it the same name as the game, replacing .gb or .gbc with .sgb. For example, `Pokemon Gold.gbc` uses `Pokemon Gold.sgb`. A matching custom border overrides the game's own border. If there is no valid file, the game behaves normally.
+Custom Super Game Boy borders are now supported. Put a .sgb file in `/SYSTEM/GOOMBA COLOR EXTRAS/SGB Borders/` and give it the same name as the game, replacing .gb or .gbc with .sgb. For example, `Pokemon Gold.gbc` uses `Pokemon Gold.sgb`. A matching custom border overrides the game's own border. If there is no valid file, the game behaves normally.
 
-This needs the matching dev11 kernel because it loads the border from the SD card before starting Jagoomba. The border stays in place when opening the menu, restarting, or loading a state. You can convert a PNG using Marc Robledo's SGB Border Converter; simply renaming a PNG will not work. Details and links are in [CUSTOM-BORDERS.md](CUSTOM-BORDERS.md). Dev9 is still our hardware-confirmed save point while this addition is being tested.
+This needs the matching modified kernel because it loads the border from the SD card before starting Jagoomba. The border stays in place when opening the menu, restarting, or loading a state. You can convert a PNG using Marc Robledo's SGB Border Converter; simply renaming a PNG will not work. Details and links are in [CUSTOM-BORDERS.md](CUSTOM-BORDERS.md).
 
-The next test build is raw-dev13. I have added a Custom borders on/off setting in Other Settings, and per-game settings are saved separately in `/SYSTEM/jagooomba config/`. The kernel loads those settings back into FRAM when the game starts. Battery saves now use the actual cartridge RAM size, with no settings or clock data mixed into them. A raw cart RAM dump can be used by giving it the matching `.esv` filename in `/SYSTEM/SAVER/`. The clock comes from the Omega DE hardware RTC, using the time set in the kernel. Dev9 is still the hardware-tested save point while these additions are being tested.
+In raw-dev14, I have added a Custom borders on/off setting in Other Settings, and per-game settings are saved separately in `/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Config/`. The kernel loads those settings back into FRAM when the game starts. Battery saves now use the actual cartridge RAM size, with no settings or clock data mixed into them. A raw cart RAM dump can be used by giving it the matching `.esv` filename in `/SYSTEM/SAVER/`. The clock comes from the Omega DE hardware RTC, using the time set in the kernel.
 
 HOW IS IT WORKING...
 
 So far things are looking good on my hardware. Saving, the menu, save states, rumble, and switching the overclock while playing have all worked during testing. We have also run PC tests for different save sizes, larger games, menu options, and state backup and loading. This does not mean every game or every overclock speed has been tested.
+
+GOOMBA COLOR EXTRAS FOLDER...
+
+I have put the extra Goomba Color files together inside `SYSTEM/GOOMBA COLOR EXTRAS/`. Here is an example using `Pokemon Crystal.gbc`:
+
+```text
+SYSTEM/
+├── GOOMBA COLOR EXTRAS/
+│   ├── Goomba Color Save States/
+│   │   ├── Pokemon Crystal.gbc.jst
+│   │   └── Pokemon Crystal.gbc.jst.bak
+│   ├── SGB Borders/
+│   │   └── Pokemon Crystal.sgb
+│   └── Goomba Color Config/
+│       └── Pokemon Crystal.gbc.jcfg
+└── SAVER/
+    └── Pokemon Crystal.esv
+```
+
+`Goomba Color Save States` holds the save states. The `.jst` file is the current state, and `.jst.bak` is the previous backup when one exists. `SGB Borders` holds the custom `.sgb` borders. `Goomba Color Config` holds the per-game settings, including whether custom borders are enabled. Settings can also have a `.jcfg.bak` backup.
+
+State and config filenames keep the full game filename, including `.gb` or `.gbc`, before adding `.jst` or `.jcfg`. Border filenames replace the game's extension with `.sgb`. The kernel creates the state and config files as you use those features, so you do not need to make empty files yourself.
+
+The normal battery save stays in `SYSTEM/SAVER/` as a raw `.esv` file. It is separate from the save state and settings. Use the folder names shown above with the matching raw-dev14 kernel; moving the folders alone will not update an older kernel's paths.
 
 INSTALLING THIS...
 

@@ -1,0 +1,160 @@
+exfatprogs version : 1.4.4 (2026-11-10)
+FULL MENU: ChromaticTetris.gbc; ROM=262144; mapper=1b; RAM code=3
+Sleep: pc=000001f8 halted=1 keycnt=c00c
+gameplay frame=600 guest=784 max IRQ pause=3504293 cycles
+gameplay frame=1200 guest=1384 max IRQ pause=3504293 cycles
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: autoB
+Menu setting cycled: autoA
+Menu setting cycled: gammavalue
+Menu setting cycled: sgb_palette_number
+Menu setting cycled: novblankwait
+Menu setting cycled: fpsenabled
+Menu setting cycled: stime
+Menu setting cycled: joycfg
+Menu setting cycled: autostate
+Menu setting cycled: request_gb_type
+Menu setting cycled: auto_border
+Menu setting cycled: request_gba_mode
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: doubletimer
+Menu setting cycled: g_lcdhack
+All display, input, other-settings and speed-hack options exercised
+Custom border tiles, map and palette match .sgb
+Menu Save State / Load State restored all checked memory
+Sleep / Start+Select wake passed
+Custom border tiles, map and palette match .sgb
+Restart returned to running emulation
+All per-game settings survived SD export, cleared FRAM, and full emulator reset
+Exit reached cartridge reset handoff; return to DE kernel requires hardware
+frames=388; cache errors=0; save errors=0; bank switches=20689
+SD reads=0 writes=0 rumble on=0 off=0
+All menu checks passed; physical sleep/reset and overclock behavior still need hardware tests.
+exfatprogs version : 1.4.4 (2026-11-10)
+FULL MENU: Space Invaders.gbc; ROM=1048576; mapper=19; RAM code=0
+Sleep: pc=000001f8 halted=1 keycnt=c00c
+gameplay frame=600 guest=802 max IRQ pause=3085 cycles
+gameplay frame=1200 guest=1400 max IRQ pause=3085 cycles
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: autoB
+Menu setting cycled: autoA
+Menu setting cycled: gammavalue
+Menu setting cycled: sgb_palette_number
+Menu setting cycled: novblankwait
+Menu setting cycled: fpsenabled
+Menu setting cycled: stime
+Menu setting cycled: joycfg
+Menu setting cycled: autostate
+Menu setting cycled: request_gb_type
+Menu setting cycled: auto_border
+Menu setting cycled: request_gba_mode
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: doubletimer
+Menu setting cycled: g_lcdhack
+All display, input, other-settings and speed-hack options exercised
+Custom border tiles, map and palette match .sgb
+Menu Save State / Load State restored all checked memory
+Sleep / Start+Select wake passed
+Custom border tiles, map and palette match .sgb
+Restart returned to running emulation
+All per-game settings survived SD export, cleared FRAM, and full emulator reset
+Exit reached cartridge reset handoff; return to DE kernel requires hardware
+frames=934; cache errors=0; save errors=0; bank switches=12490
+SD reads=0 writes=0 rumble on=0 off=0
+All menu checks passed; physical sleep/reset and overclock behavior still need hardware tests.
+exfatprogs version : 1.4.4 (2026-11-10)
+FULL MENU: The Legend of Zelda - Link's Awakening.gb; ROM=524288; mapper=03; RAM code=2
+Sleep: pc=000001f8 halted=1 keycnt=c00c
+gameplay frame=600 guest=814 max IRQ pause=972041 cycles
+gameplay frame=1200 guest=1427 max IRQ pause=972041 cycles
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: autoB
+Menu setting cycled: autoA
+Menu setting cycled: gammavalue
+Menu setting cycled: sgb_palette_number
+Menu setting cycled: novblankwait
+Menu setting cycled: fpsenabled
+Menu setting cycled: stime
+Menu setting cycled: joycfg
+Menu setting cycled: autostate
+Menu setting cycled: request_gb_type
+Menu setting cycled: auto_border
+Menu setting cycled: request_gba_mode
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: doubletimer
+Menu setting cycled: g_lcdhack
+All display, input, other-settings and speed-hack options exercised
+Custom border tiles, map and palette match .sgb
+Menu Save State / Load State restored all checked memory
+Sleep / Start+Select wake passed
+Custom border tiles, map and palette match .sgb
+Restart returned to running emulation
+All per-game settings survived SD export, cleared FRAM, and full emulator reset
+Exit reached cartridge reset handoff; return to DE kernel requires hardware
+frames=295; cache errors=0; save errors=0; bank switches=6309
+SD reads=0 writes=0 rumble on=0 off=0
+All menu checks passed; physical sleep/reset and overclock behavior still need hardware tests.
+exfatprogs version : 1.4.4 (2026-11-10)
+FULL MENU: The Legend of Zelda - Oracle of Ages.gbc; ROM=1048576; mapper=1b; RAM code=2
+Sleep: pc=000001f8 halted=1 keycnt=c00c
+gameplay frame=600 guest=764 max IRQ pause=972041 cycles
+gameplay frame=1200 guest=1354 max IRQ pause=972041 cycles
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: autoB
+Menu setting cycled: autoA
+Menu setting cycled: gammavalue
+Menu setting cycled: sgb_palette_number
+Menu setting cycled: novblankwait
+Menu setting cycled: fpsenabled
+Menu setting cycled: stime
+Menu setting cycled: joycfg
+Menu setting cycled: autostate
+Menu setting cycled: request_gb_type
+Menu setting cycled: auto_border
+Menu setting cycled: request_gba_mode
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: doubletimer
+Menu setting cycled: g_lcdhack
+All display, input, other-settings and speed-hack options exercised
+Custom border tiles, map and palette match .sgb
+Menu Save State / Load State restored all checked memory
+Sleep / Start+Select wake passed
+Custom border tiles, map and palette match .sgb
+Restart returned to running emulation
+All per-game settings survived SD export, cleared FRAM, and full emulator reset
+Exit reached cartridge reset handoff; return to DE kernel requires hardware
+frames=284; cache errors=0; save errors=0; bank switches=14541
+SD reads=0 writes=0 rumble on=0 off=0
+All menu checks passed; physical sleep/reset and overclock behavior still need hardware tests.
+exfatprogs version : 1.4.4 (2026-11-10)
+FULL MENU: The Legend of Zelda - Oracle of Seasons.gbc; ROM=1048576; mapper=1b; RAM code=2
+Sleep: pc=000001f8 halted=1 keycnt=c00c
+gameplay frame=600 guest=764 max IRQ pause=972041 cycles
+gameplay frame=1200 guest=1354 max IRQ pause=972041 cycles
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: autoB
+Menu setting cycled: autoA
+Menu setting cycled: gammavalue
+Menu setting cycled: sgb_palette_number
+Menu setting cycled: novblankwait
+Menu setting cycled: fpsenabled
+Menu setting cycled: stime
+Menu setting cycled: joycfg
+Menu setting cycled: autostate
+Menu setting cycled: request_gb_type
+Menu setting cycled: auto_border
+Menu setting cycled: request_gba_mode
+Custom border tiles, map and palette match .sgb
+Menu setting cycled: doubletimer
+Menu setting cycled: g_lcdhack
+All display, input, other-settings and speed-hack options exercised
+Custom border tiles, map and palette match .sgb
+Menu Save State / Load State restored all checked memory
+Sleep / Start+Select wake passed
+Custom border tiles, map and palette match .sgb
+Restart returned to running emulation
+All per-game settings survived SD export, cleared FRAM, and full emulator reset
+Exit reached cartridge reset handoff; return to DE kernel requires hardware
+frames=284; cache errors=0; save errors=0; bank switches=14541
+SD reads=0 writes=0 rumble on=0 off=0
+All menu checks passed; physical sleep/reset and overclock behavior still need hardware tests.

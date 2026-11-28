@@ -1,18 +1,20 @@
 {
-  "version": "2026 raw-dev13",
-  "emulator_sha256": "30b3cd7c01bd868f6227861abfae023b1086125ce67dabb2b6b60b7b71d2366c",
-  "kernel_sha256": "d2b89c4abd042b4c0bced89115017f8414c0ad04d2ac11d2c7195f09dd8b7110",
-  "border_directory": "/SYSTEM/sgb borders/",
-  "config_directory": "/SYSTEM/jagooomba config/",
+  "version": "2026 raw-dev14",
+  "emulator_sha256": "24f4d183f07425a6362a908de2dc9c2725bff15b316c0170f2d106fbf71a72c8",
+  "kernel_sha256": "9e4f1cbdcfac69addf3d268606c01c5ced47b67855904d8afccf0b68d47d383e",
+  "border_directory": "/SYSTEM/GOOMBA COLOR EXTRAS/SGB Borders/",
+  "config_directory": "/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Config/",
   "battery_format": "Raw cartridge RAM only, exact header-derived size; matching .esv filename",
   "rtc": "Existing cartridge GPIO reader; kernel enables RTC for GB/GBC launch",
-  "physical_dev13_tested": false,
   "new_artwork_status": "Generated Gold, Silver and Prism borders installed",
   "validation": [
-    "Synthetic GB/GBC/GBC-only mapper, save-size, autosave and power-cycle state matrix",
-    "All menu options, settings cold reload, state save/load: Gold, Silver, Crystal, Prism, Pinball",
-    "FAT16/FAT32/exFAT config, state, raw battery and border tests",
-    "Kernel memory bounds and exact embedded emulator checked"
+    "FAT16/FAT32/exFAT states, configs and borders passed at new paths",
+    "Gold: border, menus, states and cold config reload passed",
+    "Kernel memory and embedded emulator checks passed",
+    "All moved SD files hash-verified unchanged"
   ],
-  "hardware_savepoint": "xxxDONT_TOUCHxxx/7. Codex save state and bank switching/ unchanged"
+  "hardware_savepoint": "xxxDONT_TOUCHxxx/7. Codex save state and bank switching/ unchanged",
+  "change": "Move states, borders and configs into /SYSTEM/GOOMBA COLOR EXTRAS/",
+  "state_directory": "/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Save States/",
+  "physical_dev14_tested": false
 }

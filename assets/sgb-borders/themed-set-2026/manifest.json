@@ -1,0 +1,39 @@
+{
+  "generator": "Built-in image_gen",
+  "encoder": "tools/encode_border.py --quantizer coverage",
+  "palette_colors": 15,
+  "files": [
+    {
+      "file": "ChromaticTetris.sgb",
+      "sha256": "216a7ff8ff39fbb447b46eca69f54a1c1ed31018ab8632e63c5c5a47c7fccf97",
+      "sd_path": "/run/media/alec/GBA/SYSTEM/sgb borders/ChromaticTetris.sgb",
+      "validation": "mGBA: border pixels, menu toggle, states, restart and cold settings reload passed"
+    },
+    {
+      "file": "Space Invaders.sgb",
+      "sha256": "f79a8c96739fc0590befff900c391f97e09657d328498a4a2e020da7e9d88b00",
+      "sd_path": "/run/media/alec/GBA/SYSTEM/sgb borders/Space Invaders.sgb",
+      "validation": "mGBA: border pixels, menu toggle, states, restart and cold settings reload passed"
+    },
+    {
+      "file": "The Legend of Zelda - Link's Awakening.sgb",
+      "sha256": "ef8c37550862886d99476d60e05c9612af0b8449bf3e263d04e2d22c36205f81",
+      "sd_path": "/run/media/alec/GBA/SYSTEM/sgb borders/The Legend of Zelda - Link's Awakening.sgb",
+      "validation": "mGBA: border pixels, menu toggle, states, restart and cold settings reload passed"
+    },
+    {
+      "file": "The Legend of Zelda - Oracle of Ages.sgb",
+      "sha256": "cbd499066c493661647631f3a57d09f5f1888033bfcd5f1913acb1ce6b3c112c",
+      "sd_path": "/run/media/alec/GBA/SYSTEM/sgb borders/The Legend of Zelda - Oracle of Ages.sgb",
+      "validation": "mGBA: border pixels, menu toggle, states, restart and cold settings reload passed"
+    },
+    {
+      "file": "The Legend of Zelda - Oracle of Seasons.sgb",
+      "sha256": "256b86f8909722c8834197793ac73b8a756a40acc50a6ebd34ebfc3906827c84",
+      "sd_path": "/run/media/alec/GBA/SYSTEM/sgb borders/The Legend of Zelda - Oracle of Seasons.sgb",
+      "validation": "mGBA: border pixels, menu toggle, states, restart and cold settings reload passed"
+    }
+  ],
+  "old_borders_backup": "/home/alec/Documents/jagoomba-2026-backups/before-themed-borders-20261128-164122",
+  "firmware_changed": false
+}

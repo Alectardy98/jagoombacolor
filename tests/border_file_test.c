@@ -11,7 +11,7 @@ static void write_border(const char *name,const void *data,unsigned size) {
 int main(int argc,char **argv) {
  assert(argc==2);disk=fopen(argv[1],"r+b");assert(disk);
  FATFS fs;assert(f_mount(&fs,"",1)==FR_OK);
- f_mkdir("/SYSTEM");assert(f_mkdir("/SYSTEM/sgb borders")==FR_OK);
+ f_mkdir("/SYSTEM");f_mkdir("/SYSTEM/GOOMBA COLOR EXTRAS");assert(f_mkdir("/SYSTEM/GOOMBA COLOR EXTRAS/SGB Borders")==FR_OK);
  CustomBorderSlot slot;unsigned char data[CUSTOM_BORDER_SIZE]={0};
  assert(!jagoomba_read_border("Missing.gbc",&slot)&&slot.size==0);
  /* Exercise all planar bits plus palette and horizontal/vertical flip bits. */

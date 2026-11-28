@@ -2,7 +2,7 @@
 #define GAME_CONFIG_H
 #include <stdint.h>
 #define GAME_CONFIG_MAGIC 0x4746434au
-#define GAME_CONFIG_FOLDER "/SYSTEM/jagooomba config/"
+#define GAME_CONFIG_FOLDER "/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Config/"
 /* Exactly 32 bytes. This record lives at FRAM page 20, offset 0. */
 typedef struct {
  uint32_t magic,version,joycfg;

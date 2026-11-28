@@ -45,7 +45,7 @@ static int checked_file(BankHeader *header) {
 static int make_path(void) {
     const char *title=request.title;
     if(strlen(title)>247 || strchr(title,'/') || strchr(title,'\\')) return 0;
-    strcpy(path,"/SYSTEM/jagoomba save states/");
+    strcpy(path,"/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Save States/");
     strcat(path,title); strcat(path,".jst");
     strcpy(temporary,path); strcat(temporary,".tmp");
     strcpy(backup,path); strcat(backup,".bak");
@@ -63,7 +63,9 @@ static int save_file(void) {
     }
     FRESULT r=f_mkdir("/SYSTEM");
     if(r!=FR_OK && r!=FR_EXIST) return 0;
-    r=f_mkdir("/SYSTEM/jagoomba save states");
+    r=f_mkdir("/SYSTEM/GOOMBA COLOR EXTRAS");
+    if(r!=FR_OK && r!=FR_EXIST) return 0;
+    r=f_mkdir("/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Save States");
     if(r!=FR_OK && r!=FR_EXIST) return 0;
     if(f_open(&file,temporary,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK) return 0;
     uint32_t length=sizeof(header)+header.state_size+header.ram_size;

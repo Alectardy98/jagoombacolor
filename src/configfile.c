@@ -35,7 +35,8 @@ static int operation(const BankIO *io,const char *name,int save) {
  if(!game_config_valid(&c))return 0;
  if(read_file(path,&old)&&!memcmp(&c,&old,sizeof(c)))return 1;
  FRESULT result=f_mkdir("/SYSTEM");if(result!=FR_OK&&result!=FR_EXIST)return 0;
- result=f_mkdir("/SYSTEM/jagooomba config");if(result!=FR_OK&&result!=FR_EXIST)return 0;
+ result=f_mkdir("/SYSTEM/GOOMBA COLOR EXTRAS");if(result!=FR_OK&&result!=FR_EXIST)return 0;
+ result=f_mkdir("/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Config");if(result!=FR_OK&&result!=FR_EXIST)return 0;
  if(f_open(&file,temp,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK)return 0;
  UINT written=0;int ok=f_write(&file,&c,sizeof(c),&written)==FR_OK&&written==sizeof(c);
  if(ok)ok=f_sync(&file)==FR_OK;

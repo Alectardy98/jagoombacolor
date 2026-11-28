@@ -16,7 +16,7 @@ def black_span(values,center):
     while hi+1<len(values) and max(values[hi+1])<16:hi+=1
     return lo,hi+1
 
-def encode(source,output):
+def encode(source,output,quantizer="median"):
     im=Image.open(source).convert('RGB');w,h=im.size
     left,right=black_span([im.getpixel((x,h//2)) for x in range(w)],w//2)
     top,bottom=black_span([im.getpixel((w//2,y)) for y in range(h)],h//2)
@@ -30,7 +30,8 @@ def encode(source,output):
             frame.paste(part,(dx[x],dy[y]))
     coords=[(x,y) for y in range(160) for x in range(240) if not(40<=x<200 and 8<=y<152)]
     samples=Image.new('RGB',(len(coords),1));samples.putdata([frame.getpixel(p) for p in coords])
-    indexed=samples.quantize(colors=15,method=Image.Quantize.MEDIANCUT,dither=Image.Dither.NONE)
+    method=Image.Quantize.MAXCOVERAGE if quantizer=="coverage" else Image.Quantize.MEDIANCUT
+    indexed=samples.quantize(colors=15,method=method,dither=Image.Dither.NONE)
     raw=bytearray(256*224)
     for (x,y),idx in zip(coords,indexed.tobytes()):raw[(y+32)*256+x+8]=idx+1
     palette=[0]
@@ -59,4 +60,4 @@ def encode(source,output):
     print(output.name,len(tiles),'unique tiles, 15 colors')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('source',type=Path);p.add_argument('output',type=Path);a=p.parse_args();encode(a.source,a.output)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('source',type=Path);p.add_argument('output',type=Path);p.add_argument('--quantizer',choices=('median','coverage'),default='median');a=p.parse_args();encode(a.source,a.output,a.quantizer)

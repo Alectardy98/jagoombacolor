@@ -325,3 +325,7 @@ physical testing, including RTC progression and overclock behavior; dev9 remains
 the confirmed hardware save point. Hardware register semantics have not been
 independently checked against vendor docs (the configured Calibre library is
 unavailable).
+
+## Dev14: extras directory
+
+Active folders now live inside `/SYSTEM/GOOMBA COLOR EXTRAS/`: `Goomba Color Save States`, `SGB Borders`, and `Goomba Color Config`. Existing card contents were moved without changing their bytes. Flash the matching dev14 kernel before using these paths. Battery saves remain in `/SYSTEM/SAVER/`.

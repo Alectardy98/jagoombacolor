@@ -1,7 +1,7 @@
 # Custom Super Game Boy borders — raw-dev11 candidate
 
 Put a standard 10,112-byte `.sgb` border in:
-`/SYSTEM/sgb borders/`
+`/SYSTEM/GOOMBA COLOR EXTRAS/SGB Borders/`
 Replace the game's .gb/.gbc extension with .sgb, keeping the rest of its name:
 
 - `Pokemon Gold.gbc` → `Pokemon Gold.sgb`
