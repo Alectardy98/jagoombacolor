@@ -237,12 +237,13 @@ SECTIONS
 		__bss_start__ = ABSOLUTE(.);
 		*(.dynbss)
 		*(.gnu.linkonce.b*)
-		*(.bss)
-		*(COMMON)
-		*(SORT_BY_NAME(.bss.*))
-		*(.bss*)
+		*(EXCLUDE_FILE (*ff.o) .bss)
+		*(EXCLUDE_FILE (*ff.o) COMMON)
+		*(EXCLUDE_FILE (*ff.o) .bss.*)
+		*(EXCLUDE_FILE (*ff.o) .bss*)
 		. = ALIGN(4);    /* REQUIRED. LD is flaky without it. */
 		__bss_end__ = ABSOLUTE(.);
+        ASSERT(__bss_end__ <= __sp_usr - 0x140, "IWRAM leaves insufficient user stack");
 
 	} AT>iwram
 
@@ -281,6 +282,7 @@ SECTIONS
 	.sbss ALIGN(4)(NOLOAD):
  	{
 		__sbss_start__ = ABSOLUTE(.);
+        *ff.o(.bss .bss.* COMMON)
  		*(.sbss)
 		*(SORT_BY_NAME(.sbss.*))
  		. = ALIGN(4);

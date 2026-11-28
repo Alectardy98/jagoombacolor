@@ -8,4 +8,6 @@ extern u16 SerOut0, SerOut1;
 void RumbleInterrupt(void);
 void StartRumbleComs(void);
 
+void de_rumble_write(unsigned value);
+void de_rumble_stop(void);
 #endif

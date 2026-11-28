@@ -80,6 +80,7 @@ line0:
 	ldrne r1,=quicksave
 	bxne r1
 line0x:
+	blx_long raw_save_frame
 	bl_long refreshNESjoypads	@Z=1 if communication ok
 
 #if JOYSTICK_READ_HACKS

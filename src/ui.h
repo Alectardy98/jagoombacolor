@@ -19,7 +19,7 @@ void ui3(void);
 void ui4(void);
 int text(int row,char *str);
 int text2(int row,char *str);
-void strmerge(char *dst,char *src1,char *src2);
+void strmerge(char *dst, unsigned capacity, const char *src1, const char *src2);
 void drawui1(void);
 void drawui2(void);
 void drawui3(void);

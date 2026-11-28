@@ -1,0 +1,11 @@
+{
+  "version": "2026 raw-dev9",
+  "fix": "FRAM transfer in IWRAM; full launch metadata read-back verification",
+  "state_directory": "/SYSTEM/jagoomba save states/",
+  "state_routing": "GB/GBC extension, full filename; no kernel game-ID check",
+  "kernel_sha256": "3d47acd26f85d8291c1dc1bef863fc1e086d89dd5e45bc275256dbb9ead63dea",
+  "emulator_sha256": "cb6bea28f6a1fca3ffa08f86562249e615522e6a295e16a36262dbc97fd83f22",
+  "physical_power_cycle_verified": true,
+  "hardware_feedback": "User reports dev9 working; accepted save point 2026-11-28",
+  "savepoint_tag": "savepoint-2026-11-28-raw-dev9"
+}

@@ -123,7 +123,7 @@ extern u8 fontpal_bin[];				//from boot.s
 extern u8* INSTANT_PAGES[256];
 
 extern u32 g_rammask;
-extern u32 g_banks[2];
+extern u32 g_banks[11];
 
 void loadcart(int rom_number,int emu_flags);			//from cart.s
 void map0123_(int page);

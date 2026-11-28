@@ -22,7 +22,6 @@
 
 #include "asmcalls.h"
 //#include "fs.h"
-#include "minilzo.107/minilzo.h"
 #include "main.h"
 #include "ui.h"
 #include "sram.h"

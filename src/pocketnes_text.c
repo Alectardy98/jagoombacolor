@@ -157,6 +157,9 @@ u32 getmenuinput(int menuitems)
 	int sel=selected;
 
 	waitframe();		//(polling REG_P1 too fast seems to cause problems)
+#if CARTSRAM
+	raw_save_frame(); /* Continue gameplay autosaving while menus pause the GB CPU. */
+#endif
 	tmp=~REG_P1;
 	keyhit=(oldkey^tmp)&tmp;
 	oldkey=tmp;

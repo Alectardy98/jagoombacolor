@@ -144,6 +144,9 @@ loadcart_after_sgb_border:
 
 @----------------------------------------------------------------------------
 loadcart: @called from C:  r0=rom number, r1=emuflags
+	stmfd sp!,{r0-r3,r12,lr}
+	blx_long raw_before_loadcart
+	ldmfd sp!,{r0-r3,r12,lr}
 @----------------------------------------------------------------------------
 	stmfd sp!,{r0-r1,r4-r11,lr}
 	ldr globalptr,=GLOBAL_PTR_BASE	@need ptr regs init'd
@@ -255,11 +258,13 @@ loadcart: @called from C:  r0=rom number, r1=emuflags
 	ldrb r0,[r3,#0x147]
 	cmp r0,#5 @mbc2 has that funky 512 nibbles of ram
 	cmpne r0,#6
-	moveq r0,#5 @invalid value used just for mbc2
+	moveq r0,#6 @internal size ID for MBC2
 	
 	ldrneb r0,[r3,#0x149]	@get ram size.
-	strneb_ r0,sramsize
+	strb_ r0,sramsize
 	
+	cmp r0,#6
+	movhi r0,#0 @ reject out-of-range header RAM size indexes
 	adr r1,rammasktbl
 	ldr r0,[r1,r0,lsl#2]
 	str_ r0,rammask
@@ -341,13 +346,7 @@ loadcart: @called from C:  r0=rom number, r1=emuflags
 	ldr r1,=empty_W
 	tst r0,#MBC_RAM
 	ldrne r1,=sram_W
-	tst r0,#MBC_SAV
-	beq dont_use_true_sram
-	tst r3,#0x08000000
-	beq dont_use_true_sram
-	ldrb_ r0,sramsize
-	cmp r0,#3
-	ldrne r1,=sram_W2
+	@ Raw saving handles the cache for every battery size.
 dont_use_true_sram:
 	str_ r1,sramwptr
 	
@@ -467,8 +466,9 @@ rammasktbl:
 	.word 0x07FF
 	.word 0x1FFF
 	.word 0x7FFF
-	.word 0x7FFF @little sound DJ 128k
-	.word 0x01FF
+	.word 0x1FFFF @128 KiB
+	.word 0xFFFF @64 KiB
+	.word 0x01FF @MBC2
 
 	#if LITTLESOUNDDJ
 @LITTLE SOUND DJ STUFF!
@@ -829,6 +829,9 @@ need_to_use_cache:
 
 @----------------------------------------------------------------------------
 mapAB_:
+	stmfd sp!,{r0-r3,r12,lr}
+	blx_long raw_select_bank
+	ldmfd sp!,{r0-r3,r12,lr}
 	str_ r0,srambank
  .if RESIZABLE
 	ldr_ r1,xgb_sram
@@ -838,6 +841,7 @@ mapAB_:
  .endif
 	ldr_ r2,rammask
 	and r0,r2,r0,lsl#13
+	bic r0,r0,#0x18000 @ cache four 8 KiB banks
 	add r0,r1,r0
 	str_ r0,memmap_tbl+40
 	str_ r0,memmap_tbl+44

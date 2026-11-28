@@ -1,4 +1,4 @@
-MAKEFILE	:=	makefile
+MAKEFILE	:=	Makefile
 
 #---------------------------------------------------------------------------------
 # Clear the implicit built in rules
@@ -103,6 +103,7 @@ export DEPSDIR	:=	$(CURDIR)/$(BUILD)
 # automatically build a list of object files for our project
 #---------------------------------------------------------------------------------
 CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
+CFILES := $(filter-out minilzo.c de_sd.c statefile.c statebridge.c,$(CFILES))
 CPPFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
 SFILES		:=	all.s
 DATA1		:=	font.lz77
@@ -123,7 +124,7 @@ else
 endif
 #---------------------------------------------------------------------------------
 
-export OFILES	:= $(CPPFILES:.cpp=.o) $(CFILES:.c=.o) $(SFILES:.s=.o) $(DATA1:.lz77=.o) $(DATA2:.bin=.o) $(DATA3:.gba=.o)
+export OFILES	:= $(CPPFILES:.cpp=.o) $(CFILES:.c=.o) $(SFILES:.s=.o) $(addsuffix .o,$(DATA1) $(DATA2) $(DATA3))
 
 #---------------------------------------------------------------------------------
 # build a list of include paths
@@ -159,15 +160,15 @@ else
 
 DEPENDS	:=	$(OFILES:.o=.d)
 
-%.o	:	%.lz77
+%.lz77.o	:	%.lz77
 	@echo $(notdir $<)
 	@$(bin2o)
 
-%.o	:	%.bin
+%.bin.o	:	%.bin
 	@echo $(notdir $<)
 	@$(bin2o)
 
-%.o	:	%.gba
+%.gba.o	:	%.gba
 	@echo $(notdir $<)
 	@$(bin2o)
 
@@ -177,7 +178,7 @@ DEPENDS	:=	$(OFILES:.o=.d)
 #---------------------------------------------------------------------------------
 $(OUTPUT).gba	:	$(OUTPUT).elf
 
-$(OUTPUT).elf	:	$(OFILES)	gba_crt0_my.o
+$(OUTPUT).elf	:	$(OFILES)	gba_crt0_my.o ../src/gba_cart_my.ld
 
 -include $(DEPENDS)
 

@@ -96,3 +96,23 @@ void StartRumbleComs(void) {
 		REG_SIOCNT |= 0x0080;
 	}
 }
+
+/* Omega DE path, based on upstream Jagoomba's EZFLASH_DE_BUILD sequence.
+ * Emit the same on/off pulse used by the upstream DE implementation. */
+#include "asmcalls.h"
+#include "main.h"
+static EWRAM_BSS unsigned de_rumble_level;
+void __attribute__((section(".ewram"), noinline)) de_rumble_write(unsigned value) {
+    unsigned type=romstart[0x147];
+    if(type<0x1c || type>0x1e) return;
+    unsigned level=(value&8)?2:0;
+    if(!level && !de_rumble_level) return;
+    u16 ime=REG_IME; REG_IME=0;
+    *(vu16 *)0x09fe0000=0xd200; *(vu16 *)0x08000000=0x1500;
+    *(vu16 *)0x08020000=0xd200; *(vu16 *)0x08040000=0x1500;
+    *(vu16 *)0x09e20000=0xf1; *(vu16 *)0x09fc0000=0x1500;
+    *(vu16 *)0x08001000=level;
+    *(vu16 *)0x08001000=0;
+    de_rumble_level=0; REG_IME=ime;
+}
+void de_rumble_stop(void) { de_rumble_write(0); }

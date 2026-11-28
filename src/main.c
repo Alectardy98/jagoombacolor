@@ -361,7 +361,7 @@ void C_entry()
 
 //	vcountfptr=&vcountinterrupt;
 #if CARTSRAM
-	lzo_init();	//init compression lib for savestates
+	// Saves are raw; no compression library is initialized.
 #endif
 
 	//make 16 solid tiles

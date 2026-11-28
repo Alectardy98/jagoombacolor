@@ -45,10 +45,7 @@ int print_2_func(int row,const char *src1,const char  *src2)
 	return text2_str(row);
 }
 int strmerge_str(int unused, const char  *src1,const char  *src2) {
-	char *dst=str;
-	if(dst!=src1)
-		strcpy(dst,src1);
-	strcat(dst,src2);
+	strmerge(str, sizeof(str), src1, src2);
 	return unused;
 }
 
@@ -150,9 +147,9 @@ void ui()
 {
 	int key,soundvol,tm0cnt,i;
 	int mb=(u32)textstart<0x8000000;
-	int savesuccess=1;
 	int usefade=1;
 
+	de_rumble_stop();
 	main_ui_selection = 0;
 	make_ui_visible();
 
@@ -199,15 +196,7 @@ void ui()
 		}
 		*/
 	}
-#if CARTSRAM
-	savesuccess=backup_gb_sram(1);
-#endif
-	if (!savesuccess)
-	{
-		drawui1();
-		ui_x=0;
-		move_ui();
-	}
+	/* Pending battery writes continue incrementally in getmenuinput(). */
 	
 
 	oldkey=~REG_P1;			//reset key input
@@ -311,11 +300,16 @@ int text2(int row,char *str) {
 
 
 //trying to avoid using sprintf...  (takes up almost 3k!)
-void strmerge(char *dst,char *src1,char *src2)
+void strmerge(char *dst, unsigned capacity, const char *src1, const char *src2)
 {
-	if(dst!=src1)
-		strcpy(dst,src1);
-	strcat(dst,src2);
+    unsigned n = 0;
+    if (!capacity) return;
+    while (n + 1 < capacity && src1[n]) {
+        dst[n] = src1[n];
+        ++n;
+    }
+    while (n + 1 < capacity && *src2) dst[n++] = *src2++;
+    dst[n] = 0;
 }
 
 char *const autotxt[]={"OFF","ON","with R"};
@@ -446,7 +440,7 @@ void drawui1()
 	}
 	selected = main_ui_selection;
 	
-	strmerge(str,EMUNAME " " VERSION " on ",hostname[(u32)gbaversion]);
+	strmerge(str, sizeof(str), EMUNAME " ", VERSION);
 	drawtext(18,str,0);
 	drawtext(19,"By FluBBa, Dwedit, Jaga",0);
 

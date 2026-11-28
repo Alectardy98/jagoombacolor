@@ -3,3 +3,7 @@ SymbolTable.txt
 *.gba
 *.elf
 build
+/dist/
+
+__pycache__/
+*.pyc
