@@ -37,6 +37,15 @@ static void menu_open(void) {
     menu_tap(768); menu_frames(90);
     menu_require(menu_read("main_ui_selection") == 0, "open menu");
     menu_require(menu_read("mainmenuitems") == 11, "cartridge menu item count");
+    if(getenv("TEST_MENU_SCREEN")) {
+        const void *buffer; size_t stride; menu_core->getPixels(menu_core,&buffer,&stride);
+        FILE *shot=fopen(getenv("TEST_MENU_SCREEN"),"wb");menu_require(shot!=NULL,"menu screenshot file");
+        for(unsigned y=0;y<160;++y)fwrite((const color_t*)buffer+y*stride,sizeof(color_t),240,shot);
+        fclose(shot);
+        printf("Menu video: DISPCNT=%04x WININ=%04x WINOUT=%04x BG2=%04x BG3=%04x ui=%08x x=%u\n",
+            menu_core->busRead16(menu_core,0x04000000),menu_core->busRead16(menu_core,0x04000048),menu_core->busRead16(menu_core,0x0400004a),menu_core->busRead16(menu_core,0x0400000c),menu_core->busRead16(menu_core,0x0400000e),menu_read("ui_border_visible"),menu_read("ui_x"));
+    }
+
 }
 static void menu_close(void) {
     menu_tap(2); menu_frames(90);

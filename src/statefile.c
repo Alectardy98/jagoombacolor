@@ -15,7 +15,7 @@ static int sd_stack_call(int (*fn)(void *),void *context) { return fn(context); 
 #ifndef STATEFILE_EXTERNAL_FS
 static RAM FATFS filesystem;
 #endif
-typedef struct { const BankIO *storage; const char *title; int save; } Request;
+typedef struct { const BankIO *storage; const char *title; int save; unsigned user; } Request;
 #ifdef STATEFILE_EXTERNAL_FS
 /* Bridge calls run while the kernel transfer cache is idle (before launch or
  * during startup). Reuse it rather than adding to the kernel's crowded EWRAM. */
@@ -42,10 +42,14 @@ static int checked_file(BankHeader *header) {
     return bank_validate(&file_io,header) &&
         f_size(&file)==sizeof(*header)+header->state_size+header->ram_size;
 }
+static const char *state_folder(void) {
+    static const char *const folders[]={"/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Save States/","/SYSTEM/SAVER2/Goomba Color Save States/","/SYSTEM/SAVER3/Goomba Color Save States/"};
+    return folders[request.user-1];
+}
 static int make_path(void) {
     const char *title=request.title;
     if(strlen(title)>247 || strchr(title,'/') || strchr(title,'\\')) return 0;
-    strcpy(path,"/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Save States/");
+    strcpy(path,state_folder());
     strcat(path,title); strcat(path,".jst");
     strcpy(temporary,path); strcat(temporary,".tmp");
     strcpy(backup,path); strcat(backup,".bak");
@@ -63,9 +67,9 @@ static int save_file(void) {
     }
     FRESULT r=f_mkdir("/SYSTEM");
     if(r!=FR_OK && r!=FR_EXIST) return 0;
-    r=f_mkdir("/SYSTEM/GOOMBA COLOR EXTRAS");
+    r=f_mkdir(request.user==1?"/SYSTEM/GOOMBA COLOR EXTRAS":request.user==2?"/SYSTEM/SAVER2":"/SYSTEM/SAVER3");
     if(r!=FR_OK && r!=FR_EXIST) return 0;
-    r=f_mkdir("/SYSTEM/GOOMBA COLOR EXTRAS/Goomba Color Save States");
+    r=f_mkdir(state_folder());
     if(r!=FR_OK && r!=FR_EXIST) return 0;
     if(f_open(&file,temporary,FA_WRITE|FA_CREATE_ALWAYS)!=FR_OK) return 0;
     uint32_t length=sizeof(header)+header.state_size+header.ram_size;
@@ -127,9 +131,14 @@ static int operation(void *unused) {
 #endif
     return ok;
 }
-static int perform(const BankIO *io,const char *title,int save) {
+static int perform(const BankIO *io,const char *title,int save,unsigned user) {
+    if(user<1||user>3)return 0;
+    request.user=user;
     request.storage=io; request.title=title; request.save=save;
     return sd_stack_call(operation,0);
 }
-int statefile_save(const BankIO *io,const char *title) { return perform(io,title,1); }
-int statefile_load(const BankIO *io,const char *title) { return perform(io,title,0); }
+int statefile_save(const BankIO *io,const char *title) { return perform(io,title,1,1); }
+int statefile_load(const BankIO *io,const char *title) { return perform(io,title,0,1); }
+
+int statefile_save_user(const BankIO *io,const char *title,unsigned user){return perform(io,title,1,user);}
+int statefile_load_user(const BankIO *io,const char *title,unsigned user){return perform(io,title,0,user);}

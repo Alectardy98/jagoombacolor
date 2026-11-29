@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 KERNEL=ROOT.parent/'omega-de-kernel'
 loader=(KERNEL/'source/jagoomba_bridge.c').read_text().split('int jagoomba_load_battery(',1)[1]
 loader='int jagoomba_load_battery('+loader
-sizefn=(KERNEL/'source/ezkernelnew.c').read_text().split('static int Jagoomba_battery_size(',1)[1].split('u8 Process_savefile(',1)[0]
+sizefn=(KERNEL/'source/ezkernelnew.c').read_text().split('static int Jagoomba_battery_size(',1)[1].split('/* Prompt only on a missing raw save.',1)[0]
 sizefn='static int Jagoomba_battery_size('+sizefn
 prefix='''#define main unused_test_main
 #include "statefile_test.c"
@@ -15,7 +15,7 @@ DWORD get_fattime(void){return (46u<<25)|(1u<<21)|(1u<<16);}
 typedef uint32_t u32;typedef char TCHAR;
 static FIL gfile;static char currentpath[]="/";
 static int jagoomba_fram_transfer(unsigned first,uint32_t capacity,uint32_t offset,void *buf,uint32_t size,int write) {
- assert(first==0 && capacity==131072 && write);return write_ram(offset,buf,size);
+ assert(first==0 && capacity==131072);return write ? write_ram(offset,buf,size) : read_ram(offset,buf,size);
 }
 '''
 main='''

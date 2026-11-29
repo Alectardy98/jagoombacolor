@@ -93,5 +93,17 @@ int main(int argc,char **argv) {
  corrupt_metadata_read=1;
  assert(!statebridge_prepare(&store,&meta,0,"Readback.gb"));
  corrupt_metadata_read=0;
+ /* One ROM, three independent state histories. Metadata owns pending exports. */
+ memset(metadata,0,sizeof(metadata));memset(storage,0,sizeof(storage));
+ for(unsigned user=1;user<=3;++user){assert(statebridge_prepare_user(&store,&meta,0,"Shared Game.gbc",user));assert(!bank_validate(&store,&h));capture(131072,user*100);}
+ assert(statebridge_export(&store,&meta,0));
+ for(unsigned user=1;user<=3;++user){assert(statebridge_prepare_user(&store,&meta,0,"Shared Game.gbc",user));assert(bank_validate(&store,&h)&&h.frames==user*100);}
+ unsigned char owned[sizeof(metadata)];memcpy(owned,metadata,sizeof(owned));capture(131072,999);
+ writes_left=0;assert(!statebridge_prepare_user(&store,&meta,0,"Shared Game.gbc",1));writes_left=-1;
+ assert(!memcmp(owned,metadata,sizeof(owned))&&bank_validate(&store,&h)&&h.frames==999);
+ assert(statebridge_export(&store,&meta,0));assert(statebridge_prepare_user(&store,&meta,0,"Shared Game.gbc",1));assert(bank_validate(&store,&h)&&h.frames==100);
+ assert(statebridge_prepare_user(&store,&meta,0,"Shared Game.gbc",3));assert(bank_validate(&store,&h)&&h.frames==999);
+ assert(!statebridge_prepare_user(&store,&meta,0,"Shared Game.gbc",0));assert(!statebridge_prepare_user(&store,&meta,0,"Shared Game.gbc",4));
+ puts("Three-user state isolation, pending-owner export and failed-export retention passed");
  fclose(disk);puts("Kernel bridge: separate battery/state banks, cold preload, game switching, failed-export retention, extension routing and filename-only export passed");
 }
