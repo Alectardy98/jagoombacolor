@@ -1,7 +1,5 @@
 # Alectardy98's Goomba Color fork
 
-Hello all!
-
 WHAT IS THIS...
 
 This is my fork of Jaga's Goomba Color for **GB and GBC games on the EZ FLASH OMEGA DEFINITIVE EDITION**. No support is planned for other EZ Flash products.
